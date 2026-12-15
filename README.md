@@ -34,7 +34,7 @@ Windows x64 包内置蓝牙辅助程序，日常使用无需安装 Python。硬�
 
 推荐 Windows 11 x64，电脑需具备可用蓝牙。Desktop 和 Web 均通过**运行 Harness 的电脑**连接蓝牙；在其他电脑或手机上打开 Web 页面，不会使用浏览器所在设备的蓝牙。两个 profile 各自管理安装与配置。
 
-设备应运行配套固件并广播 Nordic UART 服务（Nordic UART Service，NUS）。状态、审批、校时与角色包分别需要固件支持相应消息；仅能建立 BLE 连接不代表全部功能兼容。Linux x64 与 macOS arm64 有 Python 启动路径，本包未提供对应二进制程序，部署方法见[开发文档](DEVELOPMENT_GUIDE.md#蓝牙辅助程序)。
+设备应运行配套固件并广播 Nordic UART 服务（Nordic UART Service，NUS）。状态、审批、校时与角色包分别需要固件支持相应消息；仅能建立 BLE 连接不代表全部功能兼容。Linux x64、macOS arm64 与 macOS x64 有 Python 启动路径，本包未提供对应二进制程序；需要 Python 3.10 及以上并安装 Bleak，macOS 还需为运行 Harness 的进程授予蓝牙权限。部署方法见[开发文档](DEVELOPMENT_GUIDE.md#蓝牙辅助程序)。
 
 ## 安装
 
