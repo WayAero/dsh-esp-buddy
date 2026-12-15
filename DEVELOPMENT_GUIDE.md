@@ -118,7 +118,7 @@ Node.js 内部状态由事件循环维护；Python 是独立进程，两端通�
 
 `resolveHelperLaunch()` 优先选择平台二进制程序；Windows x64 路径为 `bin/win32-x64/buddy-ble.exe`。Linux x64 以及 macOS arm64、x64 的对应路径不存在时改用 `helper/buddy_ble.py`；其他平台在路径选择时直接报错。
 
-从 Python 源码运行需要安装 `helper/requirements.txt` 中固定的 Bleak 版本。可在虚拟环境中安装，并将 `DSH_ESP_BUDDY_PYTHON` 设置为解释器绝对路径；该环境变量仅在没有平台二进制时生效。
+从 Python 源码运行需要安装 `helper/requirements.txt` 中固定的 Bleak 版本。可在虚拟环境中安装，并将 `DSH_ESP_BUDDY_PYTHON` 设置为解释器绝对路径；该环境变量仅在没有平台二进制时生效。未设置时，Windows 使用 `python`，macOS 与 Linux 使用 `python3`。
 
 ```powershell
 python -m venv .venv
