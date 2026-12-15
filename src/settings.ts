@@ -14,7 +14,7 @@ export function installEspBuddySettings(
 ): EspBuddySettingsSource {
   let current = readConfig(config)
   const watchers = new Set<(next: ResolvedConfig, previous: ResolvedConfig) => void>()
-  // rc.2 的 ConfigEditor 负责持久化 volatile 字段；这里只响应已生效的配置。
+  // ConfigEditor 负责持久化 volatile 字段；这里只响应已生效的配置。
   ctx.on('loader/volatile-update', () => {
     const next = readConfig(config)
     if (Object.keys(next).every(key => next[key as keyof ResolvedConfig] === current[key as keyof ResolvedConfig])) return

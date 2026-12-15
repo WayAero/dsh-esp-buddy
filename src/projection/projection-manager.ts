@@ -132,10 +132,14 @@ export class ProjectionManager {
 
   private seed(session: Session): void {
     // 只生成设备使用的公开视图；未知值仍经过下方的运行时检查。
-    const snapshot = this.ctx.sessionProjections.snapshot(session, ['tokenUsage', 'contextPressure', 'contextBreakdown'])
+    const snapshot = this.ctx.sessionProjections.getProjections(session, ['tokenUsage', 'contextPressure', 'contextBreakdown'])
     const state: SessionProjectionState = { updatedAt: ++this.revision }
     this.sessions.set(session.id, state)
-    for (const [key, value] of Object.entries(snapshot.values)) this.applyValue(session, key, value)
+    for (const [key, value] of Object.entries(snapshot.values)) {
+      // 投影单元停止后保留的是已接受前缀，不能当作当前值发送给设备。
+      if (snapshot.meta[key]?.error === true) continue
+      this.applyValue(session, key, value)
+    }
   }
 
   private applyValue(session: Session, key: string, value: unknown): boolean {

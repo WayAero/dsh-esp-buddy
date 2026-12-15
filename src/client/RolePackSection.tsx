@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
+import { Button } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 import type { RolePackProgress, RolePackWireFile } from '../contract.ts'
 import type { EspBuddyKey } from './locales.ts'

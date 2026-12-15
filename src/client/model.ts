@@ -1,10 +1,9 @@
 import type { EspBuddySettings, EspBuddyStatus } from '../contract.ts'
 import type { ConfigFormSnapshot } from '@deepseek-ai/dsh-client-ui-settings/client'
 
-/** 不可写的页面仍能显示状态；区分加载过程、远程限制与配置来源不可用。 */
-export function configNotice(state: Pick<ConfigFormSnapshot<unknown>, 'status' | 'mode' | 'writable'>):
-  'config.loading' | 'config.memory' | 'config.unavailable' | 'config.readonly' | undefined {
-  if (state.mode === 'memory') return 'config.memory'
+/** 不可写的页面仍能显示状态；区分加载过程、配置来源不可用与只读。 */
+export function configNotice(state: Pick<ConfigFormSnapshot<unknown>, 'status' | 'writable'>):
+  'config.loading' | 'config.unavailable' | 'config.readonly' | undefined {
   if (state.status === 'loading') return 'config.loading'
   if (state.status === 'unavailable') return 'config.unavailable'
   if (!state.writable) return 'config.readonly'

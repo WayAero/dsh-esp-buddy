@@ -90,7 +90,6 @@ export const zh = {
   'config.inherited': '已恢复默认设置',
   'config.unavailable': '当前配置不可编辑，请确认 Host 已连接且插件处于启用状态。',
   'config.loading': '正在加载配置…',
-  'config.memory': '当前远程页面不能保存主机配置，请在主机本地的 Web 页面或桌面端编辑。',
   'config.readonly': '当前主机配置为只读，无法保存修改。',
   'config.writeDelay': '角色包写入间隔（毫秒）',
 } satisfies Record<string, string>
@@ -189,14 +188,13 @@ export const en = {
   'config.discard': 'Discard changes',
   'config.unavailable': 'Configuration is unavailable. Check the Host connection and plugin enablement.',
   'config.loading': 'Loading configuration…',
-  'config.memory': 'This remote page cannot save Host configuration. Edit it in the Host’s local Web page or desktop app.',
   'config.readonly': 'The Host configuration is read-only. Changes cannot be saved.',
   'config.writeDelay': 'Role-pack write delay (milliseconds)',
 } satisfies Record<EspBuddyKey, string>
 
 export const NS = 'esp-buddy'
 
-declare module '@deepseek-ai/dsh-client-ui-slots' {
+declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     [NS]: EspBuddyKey
   }
