@@ -4,7 +4,7 @@
 
 ## 环境与入口
 
-- Node.js `>=22`，宿主接口面向 DeepSeek Harness `0.2.0-rc.2`、Cordis `~4.0.4`；依赖以 `package.json` 与 `package-lock.json` 为准。
+- Node.js `>=22`（Harness `0.3.0-rc.2` 运行时要求 `^24.22.3 || >=26.13.1`），宿主接口面向 DeepSeek Harness `0.3.0-rc.2`、Cordis `~4.2.0`；Harness 兼容范围由 `package.json` 的 `engines.dsh` 声明，依赖以 `package.json` 与 `package-lock.json` 为准。
 - `npm ci` 安装依赖并通过 `prepare` 构建；`npm run build` 生成主机端和客户端；`npm pack` 生成安装包。
 - Windows x64 包内置 `bin/win32-x64/buddy-ble.exe`。修改 `helper/buddy_ble.py` 后，在安装 Bleak 和 PyInstaller 的 Windows x64 Python 环境执行 `npm run build:helper:windows`。
 

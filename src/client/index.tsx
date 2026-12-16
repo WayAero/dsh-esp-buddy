@@ -6,6 +6,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-session/client'
+import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type { RemoteResult, TypertRemoteNamespaceMap } from '@deepseek-ai/dsh-typert-protocol'
 import type { EspBuddySettings } from '../contract.ts'
@@ -47,7 +48,7 @@ export async function apply(ctx: Context): Promise<void> {
   }, EspBuddyConfigPage))
 
   // 使用官方会话卡片的公开接口同步设备决定。
-  ctx.inject(['uiSession'], scope => {
+  ctx.inject(['uiSession', 'uiSession.sessionStatus'], scope => {
     const sync = new OfficialApprovalSync()
     scope.effect(() => {
       let active = true

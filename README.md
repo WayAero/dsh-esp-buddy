@@ -30,11 +30,11 @@ Windows x64 包内置蓝牙辅助程序，日常使用无需安装 Python。硬�
 | 角色包发送 | 从插件详情页选择目录，通过 Folder Push V2 安装到设备，无需重新烧录固件 |
 | 连接管理 | 自动连接、断线重连、指定设备地址、查看状态和复制诊断信息 |
 
-当前源码面向 DeepSeek Harness **`0.2.0-rc.2`**、Cordis **`~4.0.4`**，要求 Node.js **`>=22`**。其他 Harness 版本的接口可能不同，请按插件版本的依赖要求选择宿主。
+当前源码面向 DeepSeek Harness **`0.3.0-rc.2`**、Cordis **`~4.2.0`**；构建需要 Node.js **`>=22`**，Harness `0.3.0-rc.2` 运行时要求 Node.js **`^24.22.3 || >=26.13.1`**。插件通过 `engines.dsh` 声明支持的 Harness 版本；其他 Harness 版本的接口可能不同，请按插件版本的依赖要求选择宿主。
 
 推荐 Windows 11 x64，电脑需具备可用蓝牙。Desktop 和 Web 均通过**运行 Harness 的电脑**连接蓝牙；在其他电脑或手机上打开 Web 页面，不会使用浏览器所在设备的蓝牙。两个 profile 各自管理安装与配置。
 
-设备应运行配套固件并广播 Nordic UART 服务（Nordic UART Service，NUS）。状态、审批、校时与角色包分别需要固件支持相应消息；仅能建立 BLE 连接不代表全部功能兼容。Linux x64 与 macOS arm64 有 Python 启动路径，本包未提供对应二进制程序，部署方法见[开发文档](DEVELOPMENT_GUIDE.md#蓝牙辅助程序)。
+设备应运行配套固件并广播 Nordic UART 服务（Nordic UART Service，NUS）。状态、审批、校时与角色包分别需要固件支持相应消息；仅能建立 BLE 连接不代表全部功能兼容。Linux x64、macOS arm64 与 macOS x64 有 Python 启动路径，本包未提供对应二进制程序；需要 Python 3.10 及以上并安装 Bleak，macOS 还需为运行 Harness 的进程授予蓝牙权限。部署方法见[开发文档](DEVELOPMENT_GUIDE.md#蓝牙辅助程序)。
 
 ## 安装
 
@@ -66,7 +66,7 @@ dsh plugin --profile web add dsh-esp-buddy
 
 ### 方式三：从本仓库构建并安装
 
-安装 Git 和 Node.js 22 或更新的兼容版本，在 PowerShell 中执行：
+安装 Git 和 Node.js 22 或更新版本（运行 Harness 0.3 时按 Harness 要求使用 Node.js `^24.22.3 || >=26.13.1`），在 PowerShell 中执行：
 
 ```powershell
 git clone https://github.com/WayAero/dsh-esp-buddy.git
@@ -113,7 +113,7 @@ dsh plugin --profile desktop add "C:/path/to/dsh-esp-buddy-<版本号>.tgz"
 
 修改设备地址或两项发送间隔会重启蓝牙辅助程序。审批超时仅影响之后收到的请求。恢复默认设置会移除当前 profile 的设置覆盖；存在继承配置时采用继承值。
 
-配置由 Harness 保存到当前 profile。只读或远程 `memory` 模式页面无法保存时，请在主机本地 Web 页面或 Desktop 中设置。
+配置由 Harness 保存到当前 profile。页面显示配置只读或不可用而无法保存时，请在主机本地 Web 页面或 Desktop 中检查配置权限。
 
 ### 审批与数据含义
 

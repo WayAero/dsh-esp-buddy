@@ -16,9 +16,9 @@
 
 ## 环境与构建
 
-- Node.js `>=22`、npm、Git。
+- Node.js `>=22`、npm、Git；运行 DeepSeek Harness `0.3.0-rc.2` 时使用 Harness 要求的 Node.js `^24.22.3 || >=26.13.1`。
 - TypeScript、React 和 esbuild 由 `package-lock.json` 固定，使用 `npm ci` 安装。
-- 宿主接口面向 DeepSeek Harness `0.2.0-rc.2`、Cordis `~4.0.4`；版本要求以 `package.json` 的 `peerDependencies` 为准。
+- 宿主接口面向 DeepSeek Harness `0.3.0-rc.2`、Cordis `~4.2.0`；Harness 兼容范围以 `package.json` 的 `engines.dsh` 为准，共享宿主包的版本对应维护在 `peerDependencies` 与 `devDependencies`。
 - Windows x64 使用随仓库提供的 `bin/win32-x64/buddy-ble.exe`。只有修改蓝牙程序或改用 Python 启动时才需要 Python 环境。
 
 ```powershell
@@ -35,7 +35,7 @@ npm run build
 | `src/index.ts` | `dist/index.js` | Node.js ES 模块，由 Cordis 加载 |
 | `src/client/index.tsx` | `dist/client.js` | 浏览器 CommonJS 包装，通过 Harness `window.__ModuleLoader__` 注册 |
 
-输出均带 source map，版本由 `package.json` 注入。`@deepseek-ai/cordis` 和 `@deepseek-ai/dsh-*` 由宿主提供；客户端 React 等共享库也由宿主提供。不要把宿主服务打包成第二份实例。
+输出均带 source map，版本由 `package.json` 注入。`@deepseek-ai/cordis` 和 `@deepseek-ai/dsh-*` 由宿主提供；客户端 React 等共享库也由宿主提供。不要把宿主服务打包成第二份实例。客户端从 `@deepseek-ai/dsh-client-ui-primitives/client`、`@deepseek-ai/dsh-client-ui-slots/client` 等 `/client` 入口导入动态客户端包。
 
 ## 架构与模块职责
 
@@ -76,7 +76,7 @@ Harness 官方会话卡片 ← OfficialApprovalSync → 设备决定镜像
 
 `SessionManager` 启动时读取已有会话与 Agent，之后订阅创建、状态变化和释放事件。会话摘要最多八项，运行会话优先，再按更新顺序排列。
 
-`ProjectionManager` 按会话保存公开投影视图。Token 汇总各会话的非缓存输入、输出、缓存读取和缓存写入；上下文取最近更新且有上下文数据的会话，不将不同会话的窗口相加。`context.projected` 是下一次请求的估算量，`context.window` 是路由提供的上限。未知值保持缺失，不伪造日用量。
+`ProjectionManager` 按会话保存公开投影视图，通过 `sessionProjections.getProjections()` 读取选定单元，并忽略 `meta` 标记为已停止的单元，避免把错误后的前缀当作当前值。Token 汇总各会话的非缓存输入、输出、缓存读取和缓存写入；上下文取最近更新且有上下文数据的会话，不将不同会话的窗口相加。`context.projected` 是下一次请求的估算量，`context.window` 是路由提供的上限。未知值保持缺失，不伪造日用量。
 
 `BuddyStateStore` 保存聚合状态，对数组及嵌套对象复制后返回快照。监听回调由更新同步触发，不应在监听回调中反复更新同一状态。
 
@@ -108,7 +108,7 @@ Node.js 内部状态由事件循环维护；Python 是独立进程，两端通�
 
 `Config` 的字段为 Cordis 动态值（`Volatile`）。`readConfig()` 一次读取完整配置；`installEspBuddySettings()` 在 `loader/volatile-update` 后通知监听者。客户端通过 `configForms.get('esp-buddy')` 编辑配置，持久化交给 Harness 的配置编辑器（`ConfigEditor`），主机端不另写设置文件。
 
-客户端在 `plugins.bundle.config` 槽位注册详情页，挂载 `espBuddy` Remote。公开方法为 `status`、`reconnect`、`installRolePack`、`cancelRolePack` 和 `officialApprovals`；参数与返回值 schema 集中在 `src/contract.ts`，变更时同步主机端及客户端。
+客户端在 `plugins.bundle.config` 槽位注册详情页，挂载 `espBuddy` Remote。公开方法为 `status`、`reconnect`、`installRolePack`、`cancelRolePack` 和 `officialApprovals`；参数与返回值 schema 集中在 `src/contract.ts`，变更时同步主机端及客户端。客户端注入 `uiSession.sessionStatus` 读取官方待审批卡片，并订阅状态、每 250 ms 处理已有卡片；不创建替代卡片。
 
 默认值和范围见 [README 设置表](README.md#日常使用与设置)。设备地址、心跳间隔及角色包写入间隔变化会重启连接；审批超时更新仅用于新请求。页面每 2 秒刷新设备状态；不能保存时显示配置不可用或只读原因。
 
@@ -116,9 +116,9 @@ Node.js 内部状态由事件循环维护；Python 是独立进程，两端通�
 
 ### 运行与重新构建
 
-`resolveHelperLaunch()` 优先选择平台二进制程序；Windows x64 路径为 `bin/win32-x64/buddy-ble.exe`。支持的 Linux x64、macOS arm64 路径不存在时改用 `helper/buddy_ble.py`；其他平台在路径选择时直接报错。
+`resolveHelperLaunch()` 优先选择平台二进制程序；Windows x64 路径为 `bin/win32-x64/buddy-ble.exe`。Linux x64 以及 macOS arm64、x64 的对应路径不存在时改用 `helper/buddy_ble.py`；其他平台在路径选择时直接报错。
 
-从 Python 源码运行需要安装 `helper/requirements.txt` 中固定的 Bleak 版本。可在虚拟环境中安装，并将 `DSH_ESP_BUDDY_PYTHON` 设置为解释器绝对路径；该环境变量仅在没有平台二进制时生效。
+从 Python 源码运行需要安装 `helper/requirements.txt` 中固定的 Bleak 版本。可在虚拟环境中安装，并将 `DSH_ESP_BUDDY_PYTHON` 设置为解释器绝对路径；该环境变量仅在没有平台二进制时生效。未设置时，Windows 使用 `python`，macOS 与 Linux 使用 `python3`。
 
 ```powershell
 python -m venv .venv
@@ -212,6 +212,6 @@ npm pack
 
 将 tgz 按 [README 安装方法](README.md#方式三从本仓库构建并安装)加载到所用 profile。修改主机端后重新构建并重新加载插件；修改客户端后还需刷新页面或重启 Desktop。Web 和 Desktop 使用各自配置，不应同时连接同一设备。
 
-`cordis.patch.yml` 插入 `id: esp-buddy`、`name: dsh-esp-buddy` 的默认节点。修改共享宿主接口时维护 `peerDependencies` 与 `devDependencies` 的对应要求，避免依赖解析到不同宿主实例。构建失败时检查首个错误、Node.js 版本及锁定依赖；辅助程序退出时检查标准错误和系统蓝牙状态。
+`cordis.patch.yml` 插入 `id: esp-buddy`、`name: dsh-esp-buddy` 的默认节点。修改共享宿主接口时维护 `peerDependencies` 与 `devDependencies` 的对应要求，并同步 `engines.dsh` 与 `engines.node`，避免依赖解析到不同宿主实例。构建失败时检查首个错误、Node.js 版本及锁定依赖；辅助程序退出时检查标准错误和系统蓝牙状态。
 
 固件协议与存储实现见 [ESP32-S3 Buddy 开发指南](https://github.com/WayAero/esp32s3-buddy/blob/main/DEVELOPMENT_GUIDE.md)。插件与固件是独立项目，协议变更需同时考虑两端兼容条件。
